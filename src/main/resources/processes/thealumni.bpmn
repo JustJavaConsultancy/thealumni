@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:flowable="http://flowable.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://flowable.org/test">
+  <process id="thealumni" name="The Alumni" isExecutable="true">
+    <startEvent id="startEvent" name="Start">
+      <extensionElements>
+        <flowable:formProperty id="documentType" name="Document Type" type="enum" required="true">
+          <flowable:value id="transcript" name="Transcript"/>
+          <flowable:value id="certificate" name="Certificate"/>
+          <flowable:value id="letterOfAttestation" name="Letter of Attestation"/>
+        </flowable:formProperty>
+        <flowable:formProperty id="amount" name="Amount" type="string" required="true"/>
+      </extensionElements>
+    </startEvent>
+    <userTask id="paymentTask" name="Make Payment">
+      <documentation>Alumni makes payment for the requested document</documentation>
+      <extensionElements>
+        <flowable:formProperty id="paymentConfirmation" name="Payment Confirmation" type="string" required="true"/>
+      </extensionElements>
+    </userTask>
+    <userTask id="approvalTask" name="Approve Document">
+      <documentation>Approval for the requested document</documentation>
+      <extensionElements>
+        <flowable:formProperty id="approvalStatus" name="Approval Status" type="enum" required="true">
+          <flowable:value id="approved" name="Approved"/>
+          <flowable:value id="rejected" name="Rejected"/>
+        </flowable:formProperty>
+        <flowable:formProperty id="reason" name="Reason" type="string" required="false"/>
+      </extensionElements>
+    </userTask>
+    <serviceTask id="generateDocumentTask" name="Generate Document" flowable:class="com.example.GenerateDocumentService"/>
+    <serviceTask id="signDocumentTask" name="Sign Document" flowable:class="com.example.SignDocumentService"/>
+    <serviceTask id="sendNotificationTask" name="Send Notification" flowable:class="com.example.SendNotificationService"/>
+    <endEvent id="endEvent" name="End"/>
+    <sequenceFlow id="flow1" sourceRef="startEvent" targetRef="paymentTask"/>
+    <sequenceFlow id="flow2" sourceRef="paymentTask" targetRef="approvalTask"/>
+    <sequenceFlow id="flow3" sourceRef="approvalTask" targetRef="generateDocumentTask">
+      <conditionExpression xsi:type="tFormalExpression" language="http://www.w3.org/1999/XPath">${approvalStatus == 'approved'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow4" sourceRef="generateDocumentTask" targetRef="signDocumentTask"/>
+    <sequenceFlow id="flow5" sourceRef="signDocumentTask" targetRef="sendNotificationTask"/>
+    <sequenceFlow id="flow6" sourceRef="sendNotificationTask" targetRef="endEvent"/>
+    <sequenceFlow id="flow7" sourceRef="approvalTask" targetRef="sendNotificationTask">
+      <conditionExpression xsi:type="tFormalExpression" language="http://www.w3.org/1999/XPath">${approvalStatus == 'rejected'}</conditionExpression>
+    </sequenceFlow>
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_thealumni">
+    <bpmndi:BPMNPlane bpmnElement="thealumni" id="BPMNPlane_thealumni">
+      <bpmndi:BPMNShape bpmnElement="startEvent">
+        <omgdc:Bounds x="150" y="200" width="30" height="30"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="paymentTask">
+        <omgdc:Bounds x="350" y="180" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="approvalTask">
+        <omgdc:Bounds x="550" y="180" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="generateDocumentTask">
+        <omgdc:Bounds x="750" y="180" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="signDocumentTask">
+        <omgdc:Bounds x="950" y="180" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="sendNotificationTask">
+        <omgdc:Bounds x="1150" y="180" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="endEvent">
+        <omgdc:Bounds x="1350" y="200" width="30" height="30"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="flow1">
+        <omgdi:waypoint x="180" y="215"/>
+        <omgdi:waypoint x="350" y="215"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow2">
+        <omgdi:waypoint x="470" y="215"/>
+        <omgdi:waypoint x="550" y="215"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow3">
+        <omgdi:waypoint x="670" y="215"/>
+        <omgdi:waypoint x="750" y="215"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow4">
+        <omgdi:waypoint x="870" y="215"/>
+        <omgdi:waypoint x="950" y="215"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow5">
+        <omgdi:waypoint x="1070" y="215"/>
+        <omgdi:waypoint x="1150" y="215"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow6">
+        <omgdi:waypoint x="1270" y="215"/>
+        <omgdi:waypoint x="1350" y="215"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow7">
+        <omgdi:waypoint x="670" y="255"/>
+        <omgdi:waypoint x="670" y="290"/>
+        <omgdi:waypoint x="1150" y="290"/>
+        <omgdi:waypoint x="1150" y="215"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>
